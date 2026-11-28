@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Informes Técnicos - SECAP INGENIERÍA LTDA</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Configuración base de tipografía */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #eef2f6;
+      color: #1e293b;
+    }
+
+    /* Estilos de la hoja de documento formal (Vista Previa y Papel) */
+    .report-sheet {
+      width: 100%;
+      max-width: 215.9mm; /* Ancho Carta / A4 */
+      min-height: 279.4mm;
+      background: #ffffff;
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.15);
+      margin: 0 auto;
+      padding: 16mm 16mm 18mm 16mm;
+      color: #0f172a;
+      font-size: 9.5pt;
+      line-height: 1.45;
+      box-sizing: border-box;
+    }
+
+    /* Títulos de sección del documento */
+    .doc-section-title {
+      background-color: #0f2c59;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 9.5pt;
+      letter-spacing: 0.03em;
+      padding: 5px 10px;
+      border-radius: 3px;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    /* Tablas formales del documento */
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9pt;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+
+    .doc-table th {
+      background-color: #f1f5f9;
+      color: #0f2c59;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    /* Cajas de metadatos superiores */
+    .meta-table td {
+      padding: 4px 7px;
+      font-size: 8.5pt;
+      border: 1px solid #cbd5e1;
+    }
+
+    .meta-label {
+      background-color: #f8fafc;
+      font-weight: 600;
+      color: #1e3a8a;
+      width: 34%;
+    }
+
+    /* Bloque comparativo de fotos */
+    .photo-block {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .photo-block-header {
+      background-color: #e2e8f0;
+      color: #0f2c59;
+      font-weight: 700;
+      font-size: 8.5pt;
+      padding: 4px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      text-transform: uppercase;
+    }
+
+    .photo-cell-img {
+      height: 175px;
+      background-color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    .photo-cell-img img {
+      max-width: 100%;
+      max-height: 167px;
+      object-fit: contain;
+      border-radius: 2px;
+    }
+
+    .photo-caption {
+      background-color: #f8fafc;
+      font-size: 8pt;
+      color: #334155;
+      text-align: center;
+      font-style: italic;
+      padding: 4px 6px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Prevención de cortes abruptos al imprimir */
+    .avoid-break {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Scrollbar estilizado para el panel editor */
+    .editor-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+    .editor-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .editor-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .editor-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* REGLAS DE IMPRESIÓN / EXPORTACIÓN PDF */
+    @media print {
+      @page {
+        size: letter portrait;
+        margin: 10mm 10mm 12mm 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #app-layout {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      #preview-pane {
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        display: block !important;
+      }
+
+      .report-sheet {
+        box-shadow: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .doc-section-title {
+        background-color: #0f2c59 !important;
+        color: #ffffff !important;
+      }
+
+      .doc-table th {
+        background-color: #f1f5f9 !important;
+      }
+
+      .meta-label {
+        background-color: #f8fafc !important;
+      }
+
+      .photo-block-header {
+        background-color: #e2e8f0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- BARRA SUPERIOR DE HERRAMIENTAS (NO SE IMPRIME) -->
+  <header class="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Marca y título -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold text-white shadow-inner">
+          S
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold leading-tight tracking-tight">
+            SECAP INGENIERÍA LTDA
+          </h1>
+          <p class="text-[11px] text-slate-400">Generador de Informes Técnicos de Entrega de Trabajo</p>
+        </div>
+      </div>
+
+      <!-- Selector de vista móvil / tablet -->
+      <div class="flex lg:hidden bg-slate-800 p-1 rounded-lg text-xs font-medium">
+        <button id="btn-tab-form" type="button" onclick="switchMobileTab('form')"
+          class="px-3 py-1.5 rounded-md bg-blue-600 text-white transition">
+          Formulario
+        </button>
+        <button id="btn-tab-preview" type="button" onclick="switchMobileTab('preview')"
+          class="px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition">
+          Vista Previa
+        </button>
+      </div>
+
+      <!-- Acciones globales -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="save-indicator" class="hidden sm:inline-flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2.5 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Borrador guardado
+        </span>
+
+        <button type="button" onclick="loadExampleData()"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          Cargar Ejemplo
+        </button>
+
+        <button type="button" onclick="openConfirmModal('clear')"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-rose-950 text-slate-200 hover:text-rose-200 border border-slate-700 hover:border-rose-800 transition cursor-pointer">
+          Limpiar
+        </button>
+
+        <button type="button" onclick="printReport()"
+          class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-900/40 flex items-center gap-2 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DIVIDIDO -->
+  <div id="app-layout" class="flex flex-col lg:flex-row lg:h-[calc(100vh-57px)] overflow-hidden">
+
+    <!-- PANEL IZQUIERDO: FORMULARIO DE EDICIÓN (NO SE IMPRIME) -->
+    <aside id="form-pane" class="no-print w-full lg:w-[46%] xl:w-[44%] bg-white border-r border-slate-200 lg:h-full overflow-y-auto editor-scroll p-4 sm:p-6 space-y-6">
+
+      <!-- Acordeón / Bloque 0: Encabezado y Datos Generales -->
+      <section class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs flex items-center justify-center font-bold">0</span>
+            Encabezado y Datos Generales
+          </h2>
+          <span class="text-[11px] text-slate-500 font-medium">Carátula</span>
+        </div>
+
+        <!-- Título del Servicio y Código -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Título del Servicio / Informe</label>
+            <input type="text" id="in-service-title" oninput="handleInput()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              placeholder="Ej: Mantenimiento de Cocina Industrial" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">N° Informe / Folio</label>
+            <input type="text" id="in-report-code" oninput="handleInput()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+              placeholder="Ej: INF-2026-001" />
+          </div>
+        </div>
+
+        <!-- Logo Corporativo Opcional -->
+        <div class="bg-white border border-slate-200 rounded-lg p-3 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-slate-700">Logo de Empresa (Opcional)</p>
+            <p class="text-[11px] text-slate-500">Se mostrará en el encabezado superior izquierdo del informe.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium border border-slate-300 transition">
+              Subir Logo
+              <input type="file" id="in-logo-file" accept="image/*" class="hidden" onchange="handleLogoUpload(event)" />
+            </label>
+            <button type="button" id="btn-remove-logo" onclick="removeLogo()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium border border-rose-200 transition">
+              Quitar
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-bloque: Datos de Mantención -->
+        <div class="pt-1">
+          <h3 class="text-xs font-bold text-blue-900 uppercase tracking-wide mb-2.5">Datos de Mantención</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Fecha de trabajo</label>
+              <input type="date" id="in-work-date" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Garantía</label>
+              <input type="text" id="in-warranty" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="Ej: 90 días sobre mano de obra" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Condición de pago</label>
+              <input type="text" id="in-payment" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="Ej: Contado / 30 días factura" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Plazo de ejecución</label>
+              <input type="text" id="in-timeframe" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="Ej: 1 jornada hábil" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Técnico encargado</label>
+              <input type="text" id="in-technician" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="Ej: Johanny Aguilar Rosales" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-bloque: Datos de Cliente -->
+        <div class="pt-2 border-t border-slate-200">
+          <h3 class="text-xs font-bold text-blue-900 uppercase tracking-wide mb-2.5">Datos de Cliente</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Cliente / Razón Social</label>
+              <input type="text" id="in-client-name" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="Nombre empresa o cliente" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">RUT</label>
+              <input type="text" id="in-client-rut" oninput="formatAndSyncRut(this)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="Ej: 76.123.456-7" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Dirección</label>
+              <input type="text" id="in-client-address" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="Calle, número, comuna, ciudad" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Contacto / Teléfono</label>
+              <input type="text" id="in-client-contact" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="Nombre contacto / +56 9..." />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Correo electrónico</label>
+              <input type="email" id="in-client-email" oninput="handleInput()"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+                placeholder="cliente@empresa.cl" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 1: Objetivo del Servicio -->
+      <section class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs flex items-center justify-center font-bold">1</span>
+            Objetivo del Servicio
+          </h2>
+          <button type="button" onclick="insertTemplateText('objective')" class="text-[11px] font-medium text-blue-700 hover:underline">
+            Restaurar texto guía
+          </button>
+        </div>
+        <textarea id="in-objective" rows="4" oninput="handleInput()"
+          class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm leading-relaxed focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none"
+          placeholder="Describa el motivo que origina el trabajo, condiciones detectadas y finalidad de la intervención..."></textarea>
+      </section>
+
+      <!-- Sección 2: Trabajos Ejecutados -->
+      <section class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs flex items-center justify-center font-bold">2</span>
+            Trabajos Ejecutados
+          </h2>
+          <button type="button" onclick="addTaskRow()"
+            class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-medium flex items-center gap-1 transition cursor-pointer">
+            <span>+</span> Agregar fila
+          </button>
+        </div>
+
+        <div id="tasks-editor-list" class="space-y-3">
+          <!-- Renderizado dinámico por JS -->
+        </div>
+      </section>
+
+      <!-- Sección 3: Resultado y Observaciones -->
+      <section class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs flex items-center justify-center font-bold">3</span>
+            Resultado y Observaciones
+          </h2>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Resultado general del servicio</label>
+          <textarea id="in-result-general" rows="3" oninput="handleInput()"
+            class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm leading-relaxed focus:border-blue-600 outline-none"
+            placeholder="Describa el resultado obtenido, estado final del equipo y verificaciones efectuadas..."></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones o trabajos pendientes</label>
+          <textarea id="in-result-observations" rows="3" oninput="handleInput()"
+            class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm leading-relaxed focus:border-blue-600 outline-none"
+            placeholder="Indique observaciones detectadas, recomendaciones de mantenimiento o trabajos pendientes..."></textarea>
+        </div>
+      </section>
+
+      <!-- Sección 4: Registro Fotográfico - Antes y Después -->
+      <section class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs flex items-center justify-center font-bold">4</span>
+            Registro Fotográfico (Antes y Después)
+          </h2>
+          <button type="button" onclick="addPhotoBlock()"
+            class="px-2.5 py-1 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-medium flex items-center gap-1 transition cursor-pointer">
+            <span>+</span> Comparativo
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-500">
+          Arrastre imágenes sobre los recuadros o haga clic para seleccionar fotografías desde su equipo. Las imágenes se optimizan automáticamente para evitar sobrecargar el navegador.
+        </p>
+
+        <div id="photos-editor-list" class="space-y-4">
+          <!-- Renderizado dinámico de bloques comparativos -->
+        </div>
+      </section>
+
+      <!-- Sección 5: Declaración de Entrega -->
+      <section class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs flex items-center justify-center font-bold">5</span>
+            Declaración de Entrega
+          </h2>
+          <button type="button" onclick="insertTemplateText('declaration')" class="text-[11px] font-medium text-blue-700 hover:underline">
+            Restaurar texto base
+          </button>
+        </div>
+        <textarea id="in-declaration" rows="4" oninput="handleInput()"
+          class="w-full rounded-lg border border-slate-300 bg-white p-3 text-sm leading-relaxed focus:border-blue-600 outline-none"
+          placeholder="Constancia de ejecución y entrega conforme del servicio..."></textarea>
+      </section>
+
+      <!-- Sección 6: Conformidad de Recepción y Firma -->
+      <section class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs flex items-center justify-center font-bold">6</span>
+            Conformidad de Recepción
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nombre Representante / Cliente</label>
+            <input type="text" id="in-receiver-name" oninput="handleInput()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none"
+              placeholder="Nombre de quien recepciona" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Fecha de recepción</label>
+            <input type="date" id="in-receiver-date" oninput="handleInput()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none" />
+          </div>
+        </div>
+
+        <!-- Pad de Firma Digital -->
+        <div class="bg-white border border-slate-300 rounded-lg p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Firma Digital de Recepción (Opcional)</label>
+            <button type="button" onclick="clearSignature()" class="text-xs text-rose-600 hover:underline font-medium">
+              Borrar firma
+            </button>
+          </div>
+          <div class="relative border border-dashed border-slate-300 rounded-md bg-slate-50/60 overflow-hidden">
+            <canvas id="signature-pad" class="w-full h-28 touch-none cursor-crosshair block"></canvas>
+            <span id="sig-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400">
+              Dibuje la firma aquí con mouse o pantalla táctil (o deje en blanco para firma física)
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección 7: Pie de Página Institucional -->
+      <section class="bg-slate-50 border border-slate-200/90 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-6 h-6 rounded-md bg-blue-900 text-white text-xs flex items-center justify-center font-bold">7</span>
+            Pie de Página Institucional
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nombre de la Empresa</label>
+            <input type="text" id="in-footer-company" oninput="handleInput()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Profesional Emisor</label>
+            <input type="text" id="in-footer-author" oninput="handleInput()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Certificaciones / Título Profesional</label>
+            <input type="text" id="in-footer-credentials" oninput="handleInput()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-600 mb-1">Nota de Validez Electrónica</label>
+            <input type="text" id="in-footer-legal" oninput="handleInput()"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-blue-600 outline-none" />
+          </div>
+        </div>
+      </section>
+
+      <div class="h-6"></div>
+    </aside>
+
+    <!-- PANEL DERECHO: VISTA PREVIA EN TIEMPO REAL DEL INFORME FORMAL -->
+    <main id="preview-pane" class="hidden lg:block w-full lg:w-[54%] xl:w-[56%] bg-slate-300/75 lg:h-full overflow-y-auto editor-scroll p-4 sm:p-8">
+
+      <!-- HOJA DEL DOCUMENTO OFICIAL -->
+      <article id="report-document" class="report-sheet">
+
+        <!-- ENCABEZADO CORPORATIVO -->
+        <header class="border-b-2 border-[#0f2c59] pb-3 mb-4 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <!-- Logo cargado o emblema vectorial por defecto -->
+            <div id="doc-logo-container" class="shrink-0">
+              <div id="doc-default-emblem" class="w-12 h-12 rounded bg-[#0f2c59] text-white flex flex-col items-center justify-center leading-none border border-slate-300">
+                <span class="text-lg font-extrabold tracking-tighter">SEC</span>
+                <span class="text-[8px] font-semibold tracking-widest text-blue-200">AP</span>
+              </div>
+              <img id="doc-custom-logo" src="" alt="Logo Empresa" class="hidden max-h-14 max-w-[130px] object-contain" />
+            </div>
+            <div>
+              <div id="doc-header-company" class="text-base font-extrabold text-[#0f2c59] tracking-tight uppercase">
+                SECAP INGENIERÍA LTDA
+              </div>
+              <div class="text-[8.5pt] text-slate-600 font-medium">
+                Servicios Técnicos, Ingeniería y Mantenimiento Especializado
+              </div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="inline-block bg-[#0f2c59] text-white text-[8pt] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">
+              Informe Técnico de Entrega
+            </div>
+            <div class="text-[8.5pt] text-slate-700 font-semibold mt-1">
+              Folio: <span id="doc-report-code" class="text-[#0f2c59]">INF-2026-001</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- TÍTULO PRINCIPAL DEL SERVICIO -->
+        <div class="text-center my-3 py-2 px-3 bg-slate-50 border border-slate-300 rounded">
+          <h1 id="doc-service-title" class="text-[13pt] font-extrabold text-[#0f2c59] uppercase tracking-wide">
+            Mantenimiento de Cocina Industrial
+          </h1>
+        </div>
+
+        <!-- TABLAS PARALELAS: DATOS DE MANTENCIÓN Y DATOS DE CLIENTE -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3 avoid-break">
+          <!-- Tabla Datos de Mantención -->
+          <div>
+            <div class="bg-[#0f2c59] text-white text-[8.5pt] font-bold px-2.5 py-1 rounded-t uppercase tracking-wide">
+              Datos de Mantención
+            </div>
+            <table class="doc-table meta-table">
+              <tbody>
+                <tr>
+                  <td class="meta-label">Fecha de trabajo:</td>
+                  <td id="doc-work-date">—</td>
+                </tr>
+                <tr>
+                  <td class="meta-label">Garantía:</td>
+                  <td id="doc-warranty">—</td>
+                </tr>
+                <tr>
+                  <td class="meta-label">Condición de pago:</td>
+                  <td id="doc-payment">—</td>
+                </tr>
+                <tr>
+                  <td class="meta-label">Plazo de ejecución:</td>
+                  <td id="doc-timeframe">—</td>
+                </tr>
+                <tr>
+                  <td class="meta-label">Técnico encargado:</td>
+                  <td id="doc-technician" class="font-semibold text-slate-900">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tabla Datos de Cliente -->
+          <div>
+            <div class="bg-[#0f2c59] text-white text-[8.5pt] font-bold px-2.5 py-1 rounded-t uppercase tracking-wide">
+              Datos de Cliente
+            </div>
+            <table class="doc-table meta-table">
+              <tbody>
+                <tr>
+                  <td class="meta-label">Cliente:</td>
+                  <td id="doc-client-name" class="font-semibold text-slate-900">—</td>
+                </tr>
+                <tr>
+                  <td class="meta-label">RUT:</td>
+                  <td id="doc-client-rut">—</td>
+                </tr>
+                <tr>
+                  <td class="meta-label">Dirección:</td>
+                  <td id="doc-client-address">—</td>
+                </tr>
+                <tr>
+                  <td class="meta-label">Contacto:</td>
+                  <td id="doc-client-contact">—</td>
+                </tr>
+                <tr>
+                  <td class="meta-label">Correo:</td>
+                  <td id="doc-client-email">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 1. OBJETIVO DEL SERVICIO -->
+        <section>
+          <h2 class="doc-section-title">1. Objetivo del Servicio</h2>
+          <div id="doc-objective" class="text-justify whitespace-pre-line text-slate-800 px-1"></div>
+        </section>
+
+        <!-- 2. TRABAJOS EJECUTADOS -->
+        <section>
+          <h2 class="doc-section-title">2. Trabajos Ejecutados</h2>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th style="width: 38px; text-align: center;">N°</th>
+                <th>Actividad realizada</th>
+                <th style="width: 105px; text-align: center;">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="doc-tasks-tbody">
+              <!-- Filas generadas dinámicamente -->
+            </tbody>
+          </table>
+        </section>
+
+        <!-- 3. RESULTADO Y OBSERVACIONES -->
+        <section class="avoid-break">
+          <h2 class="doc-section-title">3. Resultado y Observaciones</h2>
+          <div class="space-y-2.5 px-1">
+            <div>
+              <h3 class="font-bold text-[#0f2c59] text-[9pt] mb-0.5">Resultado general del servicio:</h3>
+              <p id="doc-result-general" class="text-justify whitespace-pre-line text-slate-800"></p>
+            </div>
+            <div class="pt-1 border-t border-slate-200">
+              <h3 class="font-bold text-[#0f2c59] text-[9pt] mb-0.5">Observaciones o trabajos pendientes:</h3>
+              <p id="doc-result-observations" class="text-justify whitespace-pre-line text-slate-800"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. REGISTRO FOTOGRÁFICO – ANTES Y DESPUÉS -->
+        <section>
+          <h2 class="doc-section-title">4. Registro Fotográfico – Antes y Después</h2>
+          <p class="text-[8.5pt] text-slate-600 mb-2.5 px-1">
+            Registro comparativo de las condiciones observadas antes de la intervención y el resultado obtenido después de la ejecución del servicio.
+          </p>
+          <div id="doc-photos-container">
+            <!-- Bloques comparativos renderizados dinámicamente -->
+          </div>
+        </section>
+
+        <!-- 5. DECLARACIÓN DE ENTREGA -->
+        <section class="avoid-break">
+          <h2 class="doc-section-title">5. Declaración de Entrega</h2>
+          <div id="doc-declaration" class="text-justify whitespace-pre-line text-slate-800 px-1"></div>
+        </section>
+
+        <!-- 6. CONFORMIDAD DE RECEPCIÓN -->
+        <section class="avoid-break">
+          <h2 class="doc-section-title">6. Conformidad de Recepción</h2>
+          <table class="doc-table">
+            <tbody>
+              <tr>
+                <td class="meta-label" style="width: 32%;">Representante / Cliente</td>
+                <td><span class="font-semibold text-slate-700">Nombre:</span> <span id="doc-receiver-name" class="text-slate-900"></span></td>
+              </tr>
+              <tr>
+                <td class="meta-label" style="vertical-align: middle;">Firma de recepción</td>
+                <td style="height: 68px; vertical-align: middle;">
+                  <div class="flex items-center gap-3">
+                    <span class="font-semibold text-slate-700">Firma:</span>
+                    <img id="doc-signature-img" src="" alt="Firma de recepción" class="hidden max-h-14 object-contain" />
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="meta-label">Fecha</td>
+                <td id="doc-receiver-date" class="text-slate-900"></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- PIE DE PÁGINA INSTITUCIONAL -->
+        <footer class="mt-6 pt-3 border-t-2 border-[#0f2c59] avoid-break">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center text-[8pt]">
+            <!-- Bloque Firma / Autorización Técnica -->
+            <div class="sm:col-span-6 flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-full border-2 border-[#0f2c59] text-[#0f2c59] flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                </svg>
+              </div>
+              <div>
+                <div id="doc-footer-company" class="font-extrabold text-[#0f2c59] uppercase">SECAP INGENIERÍA LTDA</div>
+                <div id="doc-footer-author" class="font-bold text-slate-900">JOHANNY AGUILAR ROSALES</div>
+                <div id="doc-footer-credentials" class="text-slate-600 leading-tight">
+                  Instalador de gas clase 3 • Instalador Gas Autorizado SEC • Técnico en construcción
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloque Validez Electrónica -->
+            <div class="sm:col-span-6 flex items-start gap-2.5 sm:border-l sm:border-slate-300 sm:pl-3">
+              <div class="w-8 h-8 rounded-full border-2 border-[#0f2c59] text-[#0f2c59] flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+              <div id="doc-footer-legal" class="text-slate-600 leading-tight">
+                Documento emitido electrónicamente. No requiere firma manuscrita para su utilización y validez.
+              </div>
+            </div>
+          </div>
+        </footer>
+
+      </article>
+    </main>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO (SIN ALERT/CONFIRM NATIVO) -->
+  <div id="custom-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="modal-title" class="text-base font-bold text-slate-900">¿Limpiar todo el formulario?</h3>
+          <p id="modal-desc" class="text-xs text-slate-600 mt-1 leading-relaxed">
+            Se restablecerán todos los campos, fotografías y firma a los valores iniciales de la plantilla. Esta acción no se puede deshacer.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal()"
+          class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button type="button" id="modal-confirm-btn" onclick="executeModalAction()"
+          class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">
+          Sí, limpiar todo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN FLOTANTE (TOAST) -->
+  <div id="toast" class="no-print pointer-events-none fixed bottom-5 right-5 z-50 translate-y-10 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+    <span id="toast-msg">Acción completada</span>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * CONFIGURACIÓN Y ESTADO INICIAL DE LA APLICACIÓN (PLANTILLA SECAP INGENIERÍA)
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'secap_informe_entrega_v1';
+
+    const DEFAULT_OBJECTIVE_TEXT =
+      'Realizar el servicio técnico de mantenimiento preventivo y correctivo en equipamiento de cocina industrial, con el propósito de corregir desviaciones operacionales detectadas, asegurar la estanqueidad y seguridad en la red de gas, optimizar el rendimiento térmico de los quemadores y garantizar la continuidad operativa conforme a la normativa vigente.';
+
+    const DEFAULT_DECLARATION_TEXT =
+      'Por medio del presente documento se deja constancia de que los trabajos descritos en este informe técnico fueron ejecutados íntegramente de acuerdo con el alcance del servicio contratado. Se realizaron las inspecciones, limpiezas, ajustes y pruebas de estanqueidad y funcionamiento correspondientes, entregándose el equipamiento e instalación operativa y en condiciones seguras de uso.';
+
+    const DEFAULT_TASKS = [
+      {
+        title: 'Inspección general',
+        description: 'Revisión inicial del equipo, instalación y área de trabajo, verificando estado de quemadores, válvulas de paso, líneas de alimentación de gas y condiciones generales de seguridad.',
+        status: 'Realizado'
+      },
+      {
+        title: 'Limpieza técnica',
+        description: 'Desmontaje y limpieza técnica profunda de quemadores, inyectores, bandejas de rebalse, cámaras de combustión y superficies de trabajo.',
+        status: 'Realizado'
+      },
+      {
+        title: 'Reparación, ajuste o intervención',
+        description: 'Calibración de mezcla aire-gas, regulación de llama piloto y quemadores principales, y ajuste mecánico de llaves de mando.',
+        status: 'Realizado'
+      },
+      {
+        title: 'Revisión de conexiones y componentes',
+        description: 'Verificación de flexibles metálicos, uniones roscadas, reguladores de presión, termocuplas y válvulas de seguridad.',
+        status: 'Realizado'
+      },
+      {
+        title: 'Pruebas finales',
+        description: 'Prueba de hermeticidad con detector de fugas y manómetro, encendido secuencial, control de estabilidad de llama y verificación operacional a plena carga.',
+        status: 'Realizado'
+      },
+      {
+        title: 'Registro fotográfico',
+        description: 'Levantamiento de evidencia fotográfica comparativa del estado inicial antes de la intervención y del resultado final posterior al servicio.',
+        status: 'Realizado'
+      }
+    ];
+
+    function createDefaultPhotos() {
+      return [1, 2, 3, 4].map((num) => ({
+        id: num,
+        beforeImg: '',
+        afterImg: '',
+        beforeCaption: 'Figura 1. Estado inicial antes de la intervención.',
+        afterCaption: 'Figura 2. Estado final posterior a la intervención.'
+      }));
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60 * 1000);
+      return local.toISOString().split('T')[0];
+    }
+
+    function getInitialState() {
+      return {
+        serviceTitle: 'Mantenimiento de Cocina Industrial',
+        reportCode: 'INF-2026-001',
+        logoBase64: '',
+        workDate: getTodayISO(),
+        warranty: '90 días sobre mano de obra',
+        payment: 'Contado / Transferencia',
+        timeframe: '1 jornada hábil',
+        technician: 'Johanny Aguilar Rosales',
+        clientName: '',
+        clientRut: '',
+        clientAddress: '',
+        clientContact: '',
+        clientEmail: '',
+        objective: DEFAULT_OBJECTIVE_TEXT,
+        tasks: JSON.parse(JSON.stringify(DEFAULT_TASKS)),
+        resultGeneral: 'Servicio ejecutado satisfactoriamente. El equipamiento queda operativo, con combustión estable, sin fugas de gas detectadas y cumpliendo los parámetros técnicos de funcionamiento.',
+        resultObservations: 'Se recomienda mantener plan de limpieza periódica trimestral de quemadores e inyectores para preservar la eficiencia energética y evitar obstrucciones por residuos grasos.',
+        photos: createDefaultPhotos(),
+        declaration: DEFAULT_DECLARATION_TEXT,
+        receiverName: '',
+        receiverDate: getTodayISO(),
+        signatureBase64: '',
+        footerCompany: 'SECAP INGENIERÍA LTDA',
+        footerAuthor: 'JOHANNY AGUILAR ROSALES',
+        footerCredentials: 'Instalador de gas clase 3 • Instalador Gas Autorizado SEC • Técnico en construcción',
+        footerLegal: 'Documento emitido electrónicamente. No requiere firma manuscrita para su utilización y validez.'
+      };
+    }
+
+    let reportState = getInitialState();
+    let pendingModalAction = null;
+
+    /**
+     * ============================================================================
+     * INICIALIZACIÓN Y PERSISTENCIA EN LOCALSTORAGE
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      populateFormFromState();
+      renderTasksEditor();
+      renderPhotosEditor();
+      initSignaturePad();
+      syncPreview();
+    });
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          reportState = { ...getInitialState(), ...parsed };
+        }
+      } catch (err) {
+        console.warn('No se pudo cargar el borrador local:', err);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(reportState));
+        const indicator = document.getElementById('save-indicator');
+        if (indicator) {
+          indicator.classList.remove('opacity-50');
+        }
+      } catch (err) {
+        console.warn('Almacenamiento lleno (posiblemente por imágenes muy pesadas):', err);
+        showToast('Aviso: Límite de almacenamiento local alcanzado. Puede imprimir sin problemas.');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * SINCRONIZACIÓN FORMULARIO <-> ESTADO <-> VISTA PREVIA
+     * ============================================================================
+     */
+    function populateFormFromState() {
+      document.getElementById('in-service-title').value = reportState.serviceTitle;
+      document.getElementById('in-report-code').value = reportState.reportCode;
+      document.getElementById('in-work-date').value = reportState.workDate;
+      document.getElementById('in-warranty').value = reportState.warranty;
+      document.getElementById('in-payment').value = reportState.payment;
+      document.getElementById('in-timeframe').value = reportState.timeframe;
+      document.getElementById('in-technician').value = reportState.technician;
+
+      document.getElementById('in-client-name').value = reportState.clientName;
+      document.getElementById('in-client-rut').value = reportState.clientRut;
+      document.getElementById('in-client-address').value = reportState.clientAddress;
+      document.getElementById('in-client-contact').value = reportState.clientContact;
+      document.getElementById('in-client-email').value = reportState.clientEmail;
+
+      document.getElementById('in-objective').value = reportState.objective;
+      document.getElementById('in-result-general').value = reportState.resultGeneral;
+      document.getElementById('in-result-observations').value = reportState.resultObservations;
+      document.getElementById('in-declaration').value = reportState.declaration;
+
+      document.getElementById('in-receiver-name').value = reportState.receiverName;
+      document.getElementById('in-receiver-date').value = reportState.receiverDate;
+
+      document.getElementById('in-footer-company').value = reportState.footerCompany;
+      document.getElementById('in-footer-author').value = reportState.footerAuthor;
+      document.getElementById('in-footer-credentials').value = reportState.footerCredentials;
+      document.getElementById('in-footer-legal').value = reportState.footerLegal;
+
+      // Logo button visibility
+      const btnRemoveLogo = document.getElementById('btn-remove-logo');
+      if (reportState.logoBase64) {
+        btnRemoveLogo.classList.remove('hidden');
+      } else {
+        btnRemoveLogo.classList.add('hidden');
+      }
+    }
+
+    function handleInput() {
+      reportState.serviceTitle = document.getElementById('in-service-title').value;
+      reportState.reportCode = document.getElementById('in-report-code').value;
+      reportState.workDate = document.getElementById('in-work-date').value;
+      reportState.warranty = document.getElementById('in-warranty').value;
+      reportState.payment = document.getElementById('in-payment').value;
+      reportState.timeframe = document.getElementById('in-timeframe').value;
+      reportState.technician = document.getElementById('in-technician').value;
+
+      reportState.clientName = document.getElementById('in-client-name').value;
+      reportState.clientRut = document.getElementById('in-client-rut').value;
+      reportState.clientAddress = document.getElementById('in-client-address').value;
+      reportState.clientContact = document.getElementById('in-client-contact').value;
+      reportState.clientEmail = document.getElementById('in-client-email').value;
+
+      reportState.objective = document.getElementById('in-objective').value;
+      reportState.resultGeneral = document.getElementById('in-result-general').value;
+      reportState.resultObservations = document.getElementById('in-result-observations').value;
+      reportState.declaration = document.getElementById('in-declaration').value;
+
+      reportState.receiverName = document.getElementById('in-receiver-name').value;
+      reportState.receiverDate = document.getElementById('in-receiver-date').value;
+
+      reportState.footerCompany = document.getElementById('in-footer-company').value;
+      reportState.footerAuthor = document.getElementById('in-footer-author').value;
+      reportState.footerCredentials = document.getElementById('in-footer-credentials').value;
+      reportState.footerLegal = document.getElementById('in-footer-legal').value;
+
+      syncPreview();
+      saveToStorage();
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr) return '—';
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function formatAndSyncRut(inputEl) {
+      let clean = inputEl.value.replace(/[^0-9kK]/g, '').toUpperCase();
+      if (clean.length > 1) {
+        const body = clean.slice(0, -1);
+        const dv = clean.slice(-1);
+        const formattedBody = body.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        inputEl.value = `${formattedBody}-${dv}`;
+      } else {
+        inputEl.value = clean;
+      }
+      handleInput();
+    }
+
+    function syncPreview() {
+      // Encabezado
+      setText('doc-service-title', reportState.serviceTitle || 'Informe de Servicio Técnico');
+      setText('doc-report-code', reportState.reportCode || 'S/N');
+      setText('doc-header-company', reportState.footerCompany || 'SECAP INGENIERÍA LTDA');
+
+      // Logo
+      const defaultEmblem = document.getElementById('doc-default-emblem');
+      const customLogo = document.getElementById('doc-custom-logo');
+      if (reportState.logoBase64) {
+        customLogo.src = reportState.logoBase64;
+        customLogo.classList.remove('hidden');
+        defaultEmblem.classList.add('hidden');
+      } else {
+        customLogo.classList.add('hidden');
+        defaultEmblem.classList.remove('hidden');
+      }
+
+      // Datos de Mantención
+      setText('doc-work-date', formatDisplayDate(reportState.workDate));
+      setText('doc-warranty', reportState.warranty || '—');
+      setText('doc-payment', reportState.payment || '—');
+      setText('doc-timeframe', reportState.timeframe || '—');
+      setText('doc-technician', reportState.technician || '—');
+
+      // Datos de Cliente
+      setText('doc-client-name', reportState.clientName || '—');
+      setText('doc-client-rut', reportState.clientRut || '—');
+      setText('doc-client-address', reportState.clientAddress || '—');
+      setText('doc-client-contact', reportState.clientContact || '—');
+      setText('doc-client-email', reportState.clientEmail || '—');
+
+      // Secciones narrativas
+      setText('doc-objective', reportState.objective || 'Sin descripción registrada.');
+      setText('doc-result-general', reportState.resultGeneral || 'Sin detalle registrado.');
+      setText('doc-result-observations', reportState.resultObservations || 'Sin observaciones adicionales.');
+      setText('doc-declaration', reportState.declaration || 'Sin declaración registrada.');
+
+      // Tabla Sección 2: Trabajos Ejecutados
+      renderTasksPreview();
+
+      // Sección 4: Registro Fotográfico
+      renderPhotosPreview();
+
+      // Sección 6: Conformidad
+      setText('doc-receiver-name', reportState.receiverName || '');
+      setText('doc-receiver-date', reportState.receiverDate ? formatDisplayDate(reportState.receiverDate) : '');
+
+      const sigImg = document.getElementById('doc-signature-img');
+      if (reportState.signatureBase64) {
+        sigImg.src = reportState.signatureBase64;
+        sigImg.classList.remove('hidden');
+      } else {
+        sigImg.classList.add('hidden');
+      }
+
+      // Pie de página
+      setText('doc-footer-company', reportState.footerCompany || 'SECAP INGENIERÍA LTDA');
+      setText('doc-footer-author', reportState.footerAuthor || 'JOHANNY AGUILAR ROSALES');
+      setText('doc-footer-credentials', reportState.footerCredentials || '');
+      setText('doc-footer-legal', reportState.footerLegal || '');
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    /**
+     * ============================================================================
+     * GESTIÓN DINÁMICA DE ACTIVIDADES (SECCIÓN 2)
+     * ============================================================================
+     */
+    function renderTasksEditor() {
+      const container = document.getElementById('tasks-editor-list');
+      container.innerHTML = '';
+
+      reportState.tasks.forEach((task, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 rounded-lg p-3 space-y-2 shadow-2xs';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+              <span class="w-5 h-5 rounded bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                ${idx + 1}
+              </span>
+              <input type="text" value="${escapeHtml(task.title)}"
+                oninput="updateTask(${idx}, 'title', this.value)"
+                class="w-full text-xs font-bold text-slate-800 border-b border-transparent focus:border-blue-600 outline-none py-0.5"
+                placeholder="Nombre de la actividad" />
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <select onchange="updateTask(${idx}, 'status', this.value)"
+                class="text-xs font-semibold rounded-md border border-slate-300 px-2 py-1 bg-slate-50 text-slate-800 outline-none focus:border-blue-600">
+                <option value="Realizado" ${task.status === 'Realizado' ? 'selected' : ''}>Realizado</option>
+                <option value="Pendiente" ${task.status === 'Pendiente' ? 'selected' : ''}>Pendiente</option>
+                <option value="No Aplica" ${task.status === 'No Aplica' ? 'selected' : ''}>No Aplica</option>
+              </select>
+
+              <button type="button" onclick="removeTaskRow(${idx})" title="Eliminar fila"
+                class="p-1 text-slate-400 hover:text-rose-600 rounded transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <textarea rows="2" oninput="updateTask(${idx}, 'description', this.value)"
+            class="w-full rounded border border-slate-200 bg-slate-50/60 focus:bg-white p-2 text-xs text-slate-700 leading-relaxed outline-none focus:border-blue-600"
+            placeholder="Describa los detalles técnicos ejecutados...">${escapeHtml(task.description)}</textarea>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updateTask(index, field, value) {
+      if (reportState.tasks[index]) {
+        reportState.tasks[index][field] = value;
+        renderTasksPreview();
+        saveToStorage();
+      }
+    }
+
+    function addTaskRow() {
+      reportState.tasks.push({
+        title: 'Actividad adicional',
+        description: '',
+        status: 'Realizado'
+      });
+      renderTasksEditor();
+      renderTasksPreview();
+      saveToStorage();
+    }
+
+    function removeTaskRow(index) {
+      if (reportState.tasks.length <= 1) {
+        showToast('Debe existir al menos una actividad en la tabla.');
+        return;
+      }
+      reportState.tasks.splice(index, 1);
+      renderTasksEditor();
+      renderTasksPreview();
+      saveToStorage();
+    }
+
+    function renderTasksPreview() {
+      const tbody = document.getElementById('doc-tasks-tbody');
+      tbody.innerHTML = '';
+
+      reportState.tasks.forEach((task, idx) => {
+        let badgeStyle = 'background-color:#dcfce7; color:#166534; border:1px solid #86efac;';
+        if (task.status === 'Pendiente') {
+          badgeStyle = 'background-color:#fef3c7; color:#92400e; border:1px solid #fcd34d;';
+        } else if (task.status === 'No Aplica') {
+          badgeStyle = 'background-color:#f1f5f9; color:#475569; border:1px solid #cbd5e1;';
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align: center; font-weight: 700; color: #0f2c59;">${idx + 1}</td>
+          <td>
+            <span class="font-bold text-slate-900">${escapeHtml(task.title)}:</span>
+            <span class="text-slate-700">${escapeHtml(task.description)}</span>
+          </td>
+          <td style="text-align: center; vertical-align: middle;">
+            <span style="${badgeStyle} display:inline-block; padding:2px 8px; border-radius:4px; font-size:8pt; font-weight:700;">
+              ${escapeHtml(task.status)}
+            </span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * REGISTRO FOTOGRÁFICO COMPARATIVO (SECCIÓN 4) CON COMPRESIÓN AUTOMÁTICA
+     * ============================================================================
+     */
+    function renderPhotosEditor() {
+      const container = document.getElementById('photos-editor-list');
+      container.innerHTML = '';
+
+      reportState.photos.forEach((item, idx) => {
+        const block = document.createElement('div');
+        block.className = 'bg-white border border-slate-200 rounded-xl p-3 space-y-3 shadow-2xs';
+        block.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <span class="text-xs font-bold text-[#0f2c59] uppercase">
+              Registro Comparativo N° ${idx + 1}
+            </span>
+            <button type="button" onclick="removePhotoBlock(${idx})"
+              class="text-xs text-slate-400 hover:text-rose-600 font-medium transition cursor-pointer">
+              Eliminar bloque
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Columna ANTES -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-700">FOTOGRAFÍA ANTES</span>
+                ${item.beforeImg ? `<button type="button" onclick="clearPhotoSlot(${idx}, 'before')" class="text-[11px] text-rose-600 hover:underline">Quitar</button>` : ''}
+              </div>
+              <div
+                ondragover="event.preventDefault(); this.classList.add('border-blue-500', 'bg-blue-50')"
+                ondragleave="this.classList.remove('border-blue-500', 'bg-blue-50')"
+                ondrop="handlePhotoDrop(event, ${idx}, 'before')"
+                onclick="document.getElementById('file-before-${idx}').click()"
+                class="h-32 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-lg bg-slate-50 flex flex-col items-center justify-center p-2 cursor-pointer transition overflow-hidden relative">
+                ${
+                  item.beforeImg
+                    ? `<img src="${item.beforeImg}" class="max-h-full max-w-full object-contain rounded" alt="Antes" />`
+                    : `<svg class="w-6 h-6 text-slate-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                       </svg>
+                       <span class="text-[11px] text-slate-500 text-center">Clic o arrastre foto ANTES</span>`
+                }
+                <input type="file" id="file-before-${idx}" accept="image/*" class="hidden"
+                  onchange="handlePhotoFileSelect(event, ${idx}, 'before')" />
+              </div>
+              <input type="text" value="${escapeHtml(item.beforeCaption)}"
+                oninput="updatePhotoCaption(${idx}, 'beforeCaption', this.value)"
+                class="w-full text-[11px] rounded border border-slate-200 px-2 py-1 text-slate-700 outline-none focus:border-blue-600"
+                placeholder="Pie de foto inicial..." />
+            </div>
+
+            <!-- Columna DESPUÉS -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-700">FOTOGRAFÍA DESPUÉS</span>
+                ${item.afterImg ? `<button type="button" onclick="clearPhotoSlot(${idx}, 'after')" class="text-[11px] text-rose-600 hover:underline">Quitar</button>` : ''}
+              </div>
+              <div
+                ondragover="event.preventDefault(); this.classList.add('border-blue-500', 'bg-blue-50')"
+                ondragleave="this.classList.remove('border-blue-500', 'bg-blue-50')"
+                ondrop="handlePhotoDrop(event, ${idx}, 'after')"
+                onclick="document.getElementById('file-after-${idx}').click()"
+                class="h-32 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-lg bg-slate-50 flex flex-col items-center justify-center p-2 cursor-pointer transition overflow-hidden relative">
+                ${
+                  item.afterImg
+                    ? `<img src="${item.afterImg}" class="max-h-full max-w-full object-contain rounded" alt="Después" />`
+                    : `<svg class="w-6 h-6 text-slate-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                       </svg>
+                       <span class="text-[11px] text-slate-500 text-center">Clic o arrastre foto DESPUÉS</span>`
+                }
+                <input type="file" id="file-after-${idx}" accept="image/*" class="hidden"
+                  onchange="handlePhotoFileSelect(event, ${idx}, 'after')" />
+              </div>
+              <input type="text" value="${escapeHtml(item.afterCaption)}"
+                oninput="updatePhotoCaption(${idx}, 'afterCaption', this.value)"
+                class="w-full text-[11px] rounded border border-slate-200 px-2 py-1 text-slate-700 outline-none focus:border-blue-600"
+                placeholder="Pie de foto final..." />
+            </div>
+          </div>
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    function compressImageFile(file, maxWidth = 900, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoFileSelect(event, index, slot) {
+      const file = event.target.files[0];
+      if (!file) return;
+      await processPhotoUpload(file, index, slot);
+    }
+
+    async function handlePhotoDrop(event, index, slot) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('border-blue-500', 'bg-blue-50');
+      const file = event.dataTransfer.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      await processPhotoUpload(file, index, slot);
+    }
+
+    async function processPhotoUpload(file, index, slot) {
+      try {
+        const compressedDataUrl = await compressImageFile(file);
+        if (slot === 'before') {
+          reportState.photos[index].beforeImg = compressedDataUrl;
+        } else {
+          reportState.photos[index].afterImg = compressedDataUrl;
+        }
+        renderPhotosEditor();
+        renderPhotosPreview();
+        saveToStorage();
+      } catch (err) {
+        showToast('No se pudo procesar la imagen seleccionada.');
+      }
+    }
+
+    function clearPhotoSlot(index, slot) {
+      if (slot === 'before') {
+        reportState.photos[index].beforeImg = '';
+      } else {
+        reportState.photos[index].afterImg = '';
+      }
+      renderPhotosEditor();
+      renderPhotosPreview();
+      saveToStorage();
+    }
+
+    function updatePhotoCaption(index, field, value) {
+      if (reportState.photos[index]) {
+        reportState.photos[index][field] = value;
+        renderPhotosPreview();
+        saveToStorage();
+      }
+    }
+
+    function addPhotoBlock() {
+      reportState.photos.push({
+        id: Date.now(),
+        beforeImg: '',
+        afterImg: '',
+        beforeCaption: 'Figura 1. Estado inicial antes de la intervención.',
+        afterCaption: 'Figura 2. Estado final posterior a la intervención.'
+      });
+      renderPhotosEditor();
+      renderPhotosPreview();
+      saveToStorage();
+    }
+
+    function removePhotoBlock(index) {
+      if (reportState.photos.length <= 1) {
+        showToast('Debe mantenerse al menos 1 bloque comparativo.');
+        return;
+      }
+      reportState.photos.splice(index, 1);
+      renderPhotosEditor();
+      renderPhotosPreview();
+      saveToStorage();
+    }
+
+    function renderPhotosPreview() {
+      const container = document.getElementById('doc-photos-container');
+      container.innerHTML = '';
+
+      reportState.photos.forEach((item, idx) => {
+        const block = document.createElement('div');
+        block.className = 'photo-block';
+        block.innerHTML = `
+          <div class="photo-block-header">
+            Registro Comparativo N° ${idx + 1}
+          </div>
+          <div class="grid grid-cols-2 divide-x divide-slate-300">
+            <!-- ANTES -->
+            <div>
+              <div class="bg-slate-100 text-[7.5pt] font-bold text-slate-600 text-center py-1 border-b border-slate-200 uppercase">
+                Fotografía Antes
+              </div>
+              <div class="photo-cell-img">
+                ${
+                  item.beforeImg
+                    ? `<img src="${item.beforeImg}" alt="Antes ${idx + 1}" />`
+                    : `<span class="text-[8pt] text-slate-400 italic">[Sin fotografía adjunta]</span>`
+                }
+              </div>
+              <div class="photo-caption">${escapeHtml(item.beforeCaption || 'Figura 1. Estado inicial antes de la intervención.')}</div>
+            </div>
+
+            <!-- DESPUÉS -->
+            <div>
+              <div class="bg-slate-100 text-[7.5pt] font-bold text-slate-600 text-center py-1 border-b border-slate-200 uppercase">
+                Fotografía Después
+              </div>
+              <div class="photo-cell-img">
+                ${
+                  item.afterImg
+                    ? `<img src="${item.afterImg}" alt="Después ${idx + 1}" />`
+                    : `<span class="text-[8pt] text-slate-400 italic">[Sin fotografía adjunta]</span>`
+                }
+              </div>
+              <div class="photo-caption">${escapeHtml(item.afterCaption || 'Figura 2. Estado final posterior a la intervención.')}</div>
+            </div>
+          </div>
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    /**
+     * ============================================================================
+     * LOGO CORPORATIVO PERSONALIZADO
+     * ============================================================================
+     */
+    async function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 400, 0.9);
+        reportState.logoBase64 = dataUrl;
+        document.getElementById('btn-remove-logo').classList.remove('hidden');
+        syncPreview();
+        saveToStorage();
+        showToast('Logo cargado correctamente');
+      } catch (err) {
+        showToast('Error al cargar el logotipo');
+      }
+    }
+
+    function removeLogo() {
+      reportState.logoBase64 = '';
+      document.getElementById('in-logo-file').value = '';
+      document.getElementById('btn-remove-logo').classList.add('hidden');
+      syncPreview();
+      saveToStorage();
+    }
+
+    /**
+     * ============================================================================
+     * PAD DE FIRMA DIGITAL (MOUSE Y PANTALLA TÁCTIL)
+     * ============================================================================
+     */
+    let sigCanvas, sigCtx, isDrawing = false;
+
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signature-pad');
+      sigCtx = sigCanvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = sigCanvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+        sigCanvas.width = rect.width;
+        sigCanvas.height = rect.height;
+        sigCtx.lineWidth = 2.2;
+        sigCtx.lineCap = 'round';
+        sigCtx.lineJoin = 'round';
+        sigCtx.strokeStyle = '#0f2c59';
+
+        if (reportState.signatureBase64) {
+          const img = new Image();
+          img.onload = () => {
+            sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height);
+            document.getElementById('sig-placeholder').classList.add('hidden');
+          };
+          img.src = reportState.signatureBase64;
+        }
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      function getCoords(e) {
+        const rect = sigCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function startDraw(e) {
+        isDrawing = true;
+        document.getElementById('sig-placeholder').classList.add('hidden');
+        const { x, y } = getCoords(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(x, y);
+      }
+
+      function draw(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const { x, y } = getCoords(e);
+        sigCtx.lineTo(x, y);
+        sigCtx.stroke();
+      }
+
+      function endDraw() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        reportState.signatureBase64 = sigCanvas.toDataURL('image/png');
+        syncPreview();
+        saveToStorage();
+      }
+
+      sigCanvas.addEventListener('mousedown', startDraw);
+      sigCanvas.addEventListener('mousemove', draw);
+      window.addEventListener('mouseup', endDraw);
+
+      sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+      sigCanvas.addEventListener('touchmove', draw, { passive: false });
+      sigCanvas.addEventListener('touchend', endDraw);
+    }
+
+    function clearSignature() {
+      if (sigCtx && sigCanvas) {
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      }
+      reportState.signatureBase64 = '';
+      document.getElementById('sig-placeholder').classList.remove('hidden');
+      syncPreview();
+      saveToStorage();
+    }
+
+    /**
+     * ============================================================================
+     * ACCIONES DE UTILIDAD, EJEMPLO, IMPRESIÓN Y RESPONSIVIDAD MÓVIL
+     * ============================================================================
+     */
+    function insertTemplateText(type) {
+      if (type === 'objective') {
+        reportState.objective = DEFAULT_OBJECTIVE_TEXT;
+        document.getElementById('in-objective').value = DEFAULT_OBJECTIVE_TEXT;
+      } else if (type === 'declaration') {
+        reportState.declaration = DEFAULT_DECLARATION_TEXT;
+        document.getElementById('in-declaration').value = DEFAULT_DECLARATION_TEXT;
+      }
+      syncPreview();
+      saveToStorage();
+      showToast('Texto guía restaurado');
+    }
+
+    function generatePlaceholderPhotoSVG(label, bgHex, accentHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380" viewBox="0 0 600 380">
+        <rect width="600" height="380" fill="${bgHex}"/>
+        <rect x="24" y="24" width="552" height="332" rx="12" fill="none" stroke="${accentHex}" stroke-width="3" stroke-dasharray="10 6"/>
+        <circle cx="300" cy="155" r="36" fill="${accentHex}" opacity="0.2"/>
+        <path d="M282 155l12 12 24-24" stroke="${accentHex}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="300" y="225" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="${accentHex}" text-anchor="middle">${label}</text>
+        <text x="300" y="255" font-family="Arial, sans-serif" font-size="14" fill="#475569" text-anchor="middle">SECAP INGENIERÍA LTDA • Evidencia Técnica</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function loadExampleData() {
+      reportState = {
+        ...getInitialState(),
+        serviceTitle: 'Mantenimiento Preventivo y Correctivo de Cocina Industrial 6 Quemadores',
+        reportCode: 'INF-2026-084',
+        workDate: getTodayISO(),
+        warranty: '90 días corridos sobre mano de obra y ajustes',
+        payment: 'Orden de Compra N° 4509 - Pago 30 días',
+        timeframe: '1 jornada técnica (6 horas)',
+        technician: 'Johanny Aguilar Rosales',
+        clientName: 'Servicios Gastronómicos Cordillera SpA',
+        clientRut: '76.489.320-5',
+        clientAddress: 'Av. Apoquindo 4501, Piso -1 (Casino Corporativo), Las Condes, Santiago',
+        clientContact: 'Carlos Mendoza (Jefe de Operaciones) / +56 9 8745 2210',
+        clientEmail: 'operaciones@gastronomicacordillera.cl',
+        objective:
+          'Ejecutar mantenimiento integral preventivo y correctivo en cocina industrial de 6 platos y horno convector a gas licuado (GLP), debido a pérdida de potencia calórica en quemadores frontales, presencia de llama amarilla por obstrucción de inyectores y necesidad de certificación preventiva de estanqueidad en línea de alimentación.',
+        tasks: [
+          {
+            title: 'Inspección general',
+            description: 'Evaluación inicial de línea matriz GLP, llave de corte general, regulador de segunda etapa, quemadores de hierro fundido y sistema de seguridad por termocupla.',
+            status: 'Realizado'
+          },
+          {
+            title: 'Limpieza técnica',
+            description: 'Desarme completo de 6 quemadores industriales, desincrustación de boquillas e inyectores con aguja calibrada, y desengrase técnico de bandejas colectoras.',
+            status: 'Realizado'
+          },
+          {
+            title: 'Reparación, ajuste o intervención',
+            description: 'Regulación de venturis de aire primario para lograr combustión azul estable, lubricación de 6 válvulas cónicas con grasa grafitada de alta temperatura y reemplazo de termocupla en horno.',
+            status: 'Realizado'
+          },
+          {
+            title: 'Revisión de conexiones y componentes',
+            description: 'Reapriete de uniones flare, revisión de flexible metálico certificado SEC y comprobación de presión dinámica de trabajo (28 mbar).',
+            status: 'Realizado'
+          },
+          {
+            title: 'Pruebas finales',
+            description: 'Prueba de estanqueidad sin caída de presión durante 15 minutos, verificación con detector electrónico de gases combustibles y encendido simultáneo a máxima potencia.',
+            status: 'Realizado'
+          },
+          {
+            title: 'Registro fotográfico',
+            description: 'Documentación visual del estado inicial de quemadores y válvulas previo al desarme, y registro posterior a la limpieza y calibración.',
+            status: 'Realizado'
+          }
+        ],
+        resultGeneral:
+          'La cocina industrial y su horno quedan 100% operativos, con combustión limpia (llama azul homogénea sin desprendimiento), válvulas suaves y estanqueidad verificada conforme a normativa SEC vigente (DS 66).',
+        resultObservations:
+          'Se sugiere programar próximo mantenimiento preventivo en 4 meses dado el alto régimen de uso diario del casino. Se recomienda reemplazar bandeja recolectora derecha en próxima mantención por desgaste térmico normal.',
+        photos: [
+          {
+            id: 1,
+            beforeImg: generatePlaceholderPhotoSVG('ANTES: Quemadores con obstrucción', '#fef2f2', '#b91c1c'),
+            afterImg: generatePlaceholderPhotoSVG('DESPUÉS: Quemadores limpios y calibrados', '#f0fdf4', '#15803d'),
+            beforeCaption: 'Figura 1. Estado inicial de quemadores e inyectores antes de la intervención.',
+            afterCaption: 'Figura 2. Resultado final con limpieza técnica y llama azul calibrada.'
+          },
+          {
+            id: 2,
+            beforeImg: generatePlaceholderPhotoSVG('ANTES: Válvulas y manifold sin mantención', '#fef2f2', '#b91c1c'),
+            afterImg: generatePlaceholderPhotoSVG('DESPUÉS: Manifold lubricado y estanco', '#f0fdf4', '#15803d'),
+            beforeCaption: 'Figura 1. Estado inicial del tren de válvulas y conexiones de gas.',
+            afterCaption: 'Figura 2. Estado final posterior a lubricación y prueba de hermeticidad.'
+          }
+        ],
+        receiverName: 'Carlos Mendoza R.',
+        receiverDate: getTodayISO()
+      };
+
+      populateFormFromState();
+      renderTasksEditor();
+      renderPhotosEditor();
+      syncPreview();
+      saveToStorage();
+      showToast('Datos de ejemplo cargados correctamente');
+    }
+
+    function openConfirmModal(action) {
+      pendingModalAction = action;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      pendingModalAction = null;
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function executeModalAction() {
+      if (pendingModalAction === 'clear') {
+        localStorage.removeItem(STORAGE_KEY);
+        reportState = getInitialState();
+        populateFormFromState();
+        renderTasksEditor();
+        renderPhotosEditor();
+        clearSignature();
+        syncPreview();
+        showToast('Formulario restablecido a plantilla limpia');
+      }
+      closeModal();
+    }
+
+    function printReport() {
+      // Aseguramos que la vista previa esté sincronizada antes de lanzar el diálogo de impresión
+      syncPreview();
+      const prevTitle = document.title;
+      const safeClient = (reportState.clientName || 'Cliente').replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]/g, '_');
+      const safeCode = (reportState.reportCode || 'Informe').replace(/[^a-zA-Z0-9_-]/g, '_');
+      document.title = `${safeCode}_SECAP_${safeClient}`;
+
+      window.print();
+
+      setTimeout(() => {
+        document.title = prevTitle;
+      }, 500);
+    }
+
+    function switchMobileTab(tab) {
+      const formPane = document.getElementById('form-pane');
+      const previewPane = document.getElementById('preview-pane');
+      const btnForm = document.getElementById('btn-tab-form');
+      const btnPreview = document.getElementById('btn-tab-preview');
+
+      if (tab === 'form') {
+        formPane.classList.remove('hidden');
+        previewPane.classList.add('hidden');
+        btnForm.className = 'px-3 py-1.5 rounded-md bg-blue-600 text-white transition';
+        btnPreview.className = 'px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition';
+      } else {
+        formPane.classList.add('hidden');
+        previewPane.classList.remove('hidden');
+        btnPreview.className = 'px-3 py-1.5 rounded-md bg-blue-600 text-white transition';
+        btnForm.className = 'px-3 py-1.5 rounded-md text-slate-300 hover:text-white transition';
+        syncPreview();
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      toast.classList.remove('translate-y-10', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-10', 'opacity-0');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
